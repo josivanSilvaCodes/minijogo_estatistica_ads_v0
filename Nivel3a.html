@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo de Estatística</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .dice { display: inline-block; width: 40px; height: 40px; background: #f0f0f0; text-align: center; line-height: 40px; margin: 5px; border-radius: 5px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Jogo de Estatística</h1>
+    
+    <!-- Texto Informativo e Botão de Jogar -->
+    <div id="intro">
+        <p>Bem-vindo ao Jogo de Estatística! Neste jogo, você lançará dados e calculará a média, variância e desvio padrão. Vamos começar?</p>
+        <button id="start-button" onclick="startGame()">Jogar</button>
+    </div>
+
+    <!-- Etapa 1 -->
+    <div id="step1" class="hidden">
+        <h2>Etapa 1: Lançamento de Dados</h2>
+        <button id="roll-button" onclick="rollDice()">Lançar Dados</button>
+        <div id="dice-rolls"></div>
+        <p id="mean-output"></p>
+        <input type="number" id="variance-input" placeholder="Digite a variância" />
+        <input type="number" id="stddev-input" placeholder="Digite o desvio padrão" />
+        <button id="done-button" onclick="checkAnswers()" class="hidden">Feito</button>
+        <p id="feedback"></p>
+        <button id="next-step" class="hidden" onclick="startSecondStep()">Próxima Etapa</button>
+    </div>
+
+    <!-- Etapa 2 -->
+    <div id="step2" class="hidden">
+        <h2>Etapa 2: Variância Sorteada</h2>
+        <p id="variance-instruction"></p>
+        <input type="number" id="stddev2-input" placeholder="Digite o desvio padrão" />
+        <button id="done2-button" onclick="checkVarianceAnswers()" class="hidden">Feito</button>
+        <p id="variance-feedback"></p>
+        <button id="next-step2" class="hidden" onclick="startQuiz()">Próxima Etapa</button>
+    </div>
+
+    <!-- Quiz -->
+    <div id="quiz" class="hidden">
+        <h2>Quiz</h2>
+        <button type="button" onclick="checkQuiz()">Enviar Respostas</button>
+        <p id="quizFeedback"></p>
+        <form id="quiz-form">
+            <p>1. O que é média?</p>
+            <label><input type="radio" name="question1" value="A"> A) A soma dos valores</label><br>
+            <label><input type="radio" name="question1" value="B"> B) O maior valor</label><br>
+            <label><input type="radio" name="question1" value="C"> C) A soma dos valores dividida pela quantidade</label><br>
+            <label><input type="radio" name="question1" value="D"> D) O menor valor</label><br>
+
+            <p>2. O que é mediana?</p>
+            <label><input type="radio" name="question2" value="A"> A) O valor do meio em um conjunto ordenado</label><br>
+            <label><input type="radio" name="question2" value="B"> B) A soma dos valores</label><br>
+            <label><input type="radio" name="question2" value="C"> C) O valor mais frequente</label><br>
+            <label><input type="radio" name="question2" value="D"> D) O maior valor</label><br>
+
+            <p>3. O que é moda?</p>
+            <label><input type="radio" name="question3" value="A"> A) O valor mais baixo</label><br>
+            <label><input type="radio" name="question3" value="B"> B) O valor do meio</label><br>
+            <label><input type="radio" name="question3" value="C"> C) O valor mais frequente</label><br>
+            <label><input type="radio" name="question3" value="D"> D) A média dos valores</label><br>
+
+            <p>4. O que é desvio padrão?</p>
+            <label><input type="radio" name="question4" value="A"> A) A média dos valores</label><br>
+            <label><input type="radio" name="question4" value="B"> B) A raiz quadrada da variância</label><br>
+            <label><input type="radio" name="question4" value="C"> C) A soma dos valores</label><br>
+            <label><input type="radio" name="question4" value="D"> D) O menor valor</label><br>
+
+            <p>5. O que é variância?</p>
+            <label><input type="radio" name="question5" value="A"> A) A média dos valores</label><br>
+            <label><input type="radio" name="question5" value="B"> B) A média dos quadrados das diferenças em relação à média</label><br>
+            <label><input type="radio" name="question5" value="C"> C) O valor mais frequente</label><br>
+            <label><input type="radio" name="question5" value="D"> D) O valor do meio em um conjunto ordenado</label><br>
+
+        </form>
+        
+    </div>
+
+    <script>
+        let diceRolls = [];
+        let mean = 0;
+        let variance = 0;
+
+        function startGame() {
+            document.getElementById("intro").classList.add("hidden");
+            document.getElementById("step1").classList.remove("hidden");
+        }
+
+        function rollDice() {
+            diceRolls = [];
+            const numRolls = 5;
+            for (let i = 0; i < numRolls; i++) {
+                const roll = Math.floor(Math.random() * 6) + 1;
+                diceRolls.push(roll);
+                displayDice(roll);
+            }
+            calculateMean();
+            document.getElementById("done-button").classList.remove("hidden");
+        }
+
+        function calculateMean() {
+            const sum = diceRolls.reduce((a, b) => a + b, 0);
+            mean = (sum / diceRolls.length).toFixed(2);
+            document.getElementById("mean-output").textContent = "Média: " + mean;
+        }
+
+        function checkAnswers() {
+            const stddevInput = parseFloat(document.getElementById("stddev-input").value);
+            const varianceInput = parseFloat(document.getElementById("variance-input").value);
+            variance = ((diceRolls.reduce((sum, roll) => sum + Math.pow(roll - mean, 2), 0)) / diceRolls.length).toFixed(2);
+            const calculatedStddev = Math.sqrt(variance).toFixed(2);
+
+            if (varianceInput === parseFloat(variance) && stddevInput === parseFloat(calculatedStddev)) {
+                document.getElementById("feedback").textContent = "Correto! Variância: " + variance + ", Desvio Padrão: " + calculatedStddev;
+                document.getElementById("next-step").classList.remove("hidden");
+            } else {
+                document.getElementById("feedback").textContent = "Incorreto! Variância correta: " + variance + ", Desvio Padrão correto: " + calculatedStddev;
+            }
+        }
+
+        function startSecondStep() {
+            variance = (Math.random() * 10).toFixed(2);
+            document.getElementById("variance-instruction").textContent = "A variância sorteada é: " + variance + ". Qual é o desvio padrão?";
+            document.getElementById("done2-button").classList.remove("hidden");
+            document.getElementById("step1").classList.add("hidden");
+            document.getElementById("step2").classList.remove("hidden");
+        }
+
+        function checkVarianceAnswers() {
+            const stddevInput = parseFloat(document.getElementById("stddev2-input").value);
+            const calculatedStddev = Math.sqrt(variance).toFixed(2);
+            if (stddevInput === parseFloat(calculatedStddev)) {
+                document.getElementById("variance-feedback").textContent = "Correto! O desvio padrão é " + calculatedStddev;
+                document.getElementById("next-step2").classList.remove("hidden");
+            } else {
+                document.getElementById("variance-feedback").textContent = "Incorreto! O desvio padrão correto é " + calculatedStddev;
+            }
+        }
+
+        function startQuiz() {
+            document.getElementById("step2").classList.add("hidden");
+            document.getElementById("quiz").classList.remove("hidden");
+        }
+
+        function checkQuiz() {
+            const question1 = document.querySelector('input[name="question1"]:checked');
+            const question2 = document.querySelector('input[name="question2"]:checked');
+            const question3 = document.querySelector('input[name="question3"]:checked');
+            const question4 = document.querySelector('input[name="question4"]:checked');
+            const question5 = document.querySelector('input[name="question5"]:checked');
+
+            let score = 0;
+
+            if (question1 && question1.value === "C") score++;
+            if (question2 && question2.value === "A") score++;
+            if (question3 && question3.value === "C") score++;
+            if (question4 && question4.value === "B") score++;
+            if (question5 && question5.value === "B") score++;
+
+            document.getElementById("quizFeedback").textContent = "Você acertou " + score + " de 5 perguntas.";
+        }
+
+        function displayDice(roll) {
+            const diceDiv = document.createElement("div");
+            diceDiv.className = "dice";
+            diceDiv.textContent = roll;
+            document.getElementById("dice-rolls").appendChild(diceDiv);
+        }
+    </script>
+</body>
+</html>

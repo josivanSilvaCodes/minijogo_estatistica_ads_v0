@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo Educativo: População e Amostra</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        #game, #quiz { display: none; }
+        .ball {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            line-height: 50px;
+            border: 1px solid black;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        .selected { background-color: lightgreen; }
+    </style>
+</head>
+<body>
+    <h3>População e Amostra </h3>
+    <h3>Leia as informações e depois clique em Jogar</h3>
+    <div id="content">
+        <button onclick="startGame()" 
+        style="background-color: green; color: white; font-size: 14px; padding: 5px 15px; border: none; border-radius: 5px; cursor: pointer;">
+        Jogar
+        </button>
+        <p style="background-color: yellow;">População é o conjunto total de elementos que estamos estudando.</p>
+        <p style="background-color: yellow;">Uma amostra é uma parte desse conjunto, escolhida para análise.</p>
+        <p>Por exemplo, <u>se tivermos todas as bolas de bilhar,</u> 
+        <u>a população é todas as bolas</u>, enquanto uma <u>amostra</u> pode ser 
+        apenas as <u>bolas pares</u> ou ímpares.</p>
+        <p style="background-color: yellow;">Quando Optar por População ou Amostra</p>
+        <p>A escolha entre população e amostra depende do objetivo e da viabilidade da 
+        pesquisa. Se for possível coletar dados de todos os membros, use a população
+        para maior precisão. Se a população for grande ou inacessível, uma amostra 
+        bem selecionada pode ser mais prática e representativa.</p>
+        <p style="background-color: yellow;">População: Em uma escola, por exemplo, a população seria todos os alunos 
+        matriculados. Amostra: Selecionar aleatoriamente 30 alunos de várias turmas 
+        para uma pesquisa de satisfação com o ensino.</p>
+    </div>
+
+    <div id="game">
+        <h4>Primeiro selecione a amostra de bolas pares, depois clique em Feito
+        e em Próxima Etapa;</h4>
+        <h4>depois somente as ímpares </h4>
+        <h4>E por último a população toda!</h4>
+        <h4 id="game-title">Jogo: Selecionando Amostras</h4>
+        <div id="balls"></div>
+        <button onclick="checkSelection()">Feito</button>
+        <div id="feedback"></div>
+        <button id="next-button" onclick="nextStep()" style="display:none;">Próxima Etapa</button>
+    </div>
+
+    <div id="quiz">
+        <h2>Teste seus Conhecimentos</h2>
+        <button onclick="checkQuiz()">Responder Questões</button>
+        <div id="quizFeedback"></div>
+        <div id="questions"></div>
+    </div>
+
+    <script>
+        let step = 0;
+        const balls = Array.from({ length: 15 }, (_, i) => i + 1);
+        let selectedBalls = [];
+        let correctAnswers = 0;
+
+        function startGame() {
+            document.getElementById("content").style.display = "none";
+            document.getElementById("game").style.display = "block";
+            shuffleBalls(); 
+            generateBalls();
+            nextStep();
+        }
+
+        function shuffleBalls() {
+            for (let i = balls.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [balls[i], balls[j]] = [balls[j], balls[i]];
+            }
+        }
+
+        function generateBalls() {
+            const ballContainer = document.getElementById("balls");
+            ballContainer.innerHTML = '';
+            balls.forEach(num => {
+                const ball = document.createElement("div");
+                ball.className = "ball";
+                ball.textContent = num;
+                ball.onclick = () => toggleBall(num);
+                ballContainer.appendChild(ball);
+            });
+        }
+
+        function toggleBall(num) {
+            const ballDiv = document.querySelector(`.ball:nth-child(${balls.indexOf(num) + 1})`);
+            ballDiv.classList.toggle("selected");
+            if (selectedBalls.includes(num)) {
+                selectedBalls = selectedBalls.filter(n => n !== num);
+            } else {
+                selectedBalls.push(num);
+            }
+        }
+
+        function checkSelection() {
+            let correct = false;
+            if (step === 0) { 
+                correct = selectedBalls.every(num => num % 2 === 0) && selectedBalls.length === balls.filter(num => num % 2 === 0).length;
+                document.getElementById("feedback").textContent = correct ? "Correto!" : "Errado!";
+            } else if (step === 1) { 
+                correct = selectedBalls.every(num => num % 2 !== 0) && selectedBalls.length === balls.filter(num => num % 2 !== 0).length;
+                document.getElementById("feedback").textContent = correct ? "Correto!" : "Errado!";
+            } else if (step === 2) { 
+                correct = selectedBalls.length === balls.length;
+                document.getElementById("feedback").textContent = correct ? "Correto!" : "Errado!";
+            }
+
+            if (correct) {
+                document.getElementById("next-button").style.display = "block";
+            } else {
+                document.getElementById("next-button").style.display = "none";
+            }
+        }
+
+        function nextStep() {
+            if (document.getElementById("next-button").style.display === "block") {
+                document.getElementById("next-button").style.display = "none";
+                selectedBalls = [];
+                document.getElementById("feedback").textContent = '';
+                generateBalls();
+                step++;
+                if (step === 1) {
+                    document.getElementById("game-title").textContent = 'Jogo: Selecionando Bolas Ímpares';
+                    document.getElementById("feedback").textContent = 'Agora selecione as bolas ímpares!';
+                } else if (step === 2) {
+                    document.getElementById("game-title").textContent = 'Jogo: Selecionando População';
+                    document.getElementById("feedback").textContent = 'Agora selecione todas as bolas!';
+                } else {
+                    endGame();
+                }
+            }
+        }
+
+        function endGame() {
+            document.getElementById("game").style.display = "none";
+            document.getElementById("quiz").style.display = "block";
+            generateQuiz();
+        }
+
+        function generateQuiz() {
+            const questions = [
+                { question: "O que é população em uma pesquisa?", answer: "Conjunto total de elementos." },
+                { question: "Quando usar uma amostra?", answer: "Quando a população é grande ou inacessível." },
+            ];
+            const quizContainer = document.getElementById("questions");
+            quizContainer.innerHTML = '';
+            questions.forEach((q, index) => {
+                const div = document.createElement("div");
+                div.innerHTML = `<p>${q.question}</p><input type="text" id="answer${index}" />`;
+                quizContainer.appendChild(div);
+            });
+        }
+
+        function checkQuiz() {
+            const questions = [
+                { answer: "Conjunto total de elementos." },
+                { answer: "Quando a população é grande ou inacessível." },
+            ];
+            correctAnswers = 0;
+            questions.forEach((q, index) => {
+                const userAnswer = document.getElementById(`answer${index}`).value;
+                if (userAnswer.toLowerCase() === q.answer.toLowerCase()) {
+                    correctAnswers++;
+                }
+            });
+            document.getElementById("quizFeedback").textContent = `Você acertou ${correctAnswers} de ${questions.length}!`;
+        }
+    </script>
+</body>
+</html>

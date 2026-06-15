@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo Educativo: Nível 4 - Variância e Desvio Padrão</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        #game-content, #sample-draw, #variance-calculation, #quiz { display: none; }
+        .ball { width: 40px; height: 40px; border-radius: 50%; border: 2px solid black; display: inline-block; text-align: center; line-height: 40px; margin: 5px; }
+        .question { margin: 20px 0; }
+        #next-button, #next-sample-button, #next-stddev-button { display: none; }
+    </style>
+</head>
+<body>
+
+    <h1>Nível 4: Variância e Desvio Padrão (Leia as informações)</h1>
+
+    <div id="instruction-content">
+        <p>
+            <strong>Variância Populacional:</strong> 
+            <mark>A variância populacional é calculada pela fórmula:</mark> 
+            <strong>σ² = Σ(xᵢ - μ)² / N</strong>, onde μ é a média da população e N é o número total de elementos.
+        </p>
+
+        <button onclick="startPopulationGame()">Jogar</button>
+    </div>
+
+    <div id="game-content">
+        <h2>Bolas Numeradas</h2>
+        <div id="balls"></div>
+        <p id="mean-display"></p>
+
+        <h3>Calcule a Variância Populacional</h3>
+        <label for="variance-input">Variância:</label>
+        <input type="number" id="variance-input" placeholder="Digite a variância"><br><br>
+        
+        <button onclick="checkPopulationVariance()">Verificar Resposta</button>
+        <p id="population-feedback"></p>
+        <button id="next-button" onclick="startSampleDraw()">Próxima Etapa</button>
+    </div>
+
+    <div id="sample-draw">
+        <h2>Retirar Bolas da Urna</h2>
+        <button onclick="drawBall()">Retirar Bola</button>
+        <div id="drawn-balls"></div>
+        <p id="mean-sample-display"></p>
+
+        <h3>Calcule a Variância Amostral</h3>
+        <label for="sample-variance-input">Variância:</label>
+        <input type="number" id="sample-variance-input" placeholder="Digite a variância amostral"><br><br>
+        
+        <button onclick="checkSampleVariance()">Verificar Resposta</button>
+        <p id="sample-feedback"></p>
+        <button id="next-sample-button" onclick="startStdDevCalculation()">Próxima Etapa</button>
+    </div>
+
+    <div id="variance-calculation">
+        <h2>Calcule o Desvio Padrão</h2>
+        <p id="random-variance-display"></p>
+        
+        <label for="stddev-input">Desvio Padrão:</label>
+        <input type="number" id="stddev-input" placeholder="Digite o desvio padrão"><br><br>
+        
+        <button onclick="checkStdDev()">Verificar Resposta</button>
+        <p id="stddev-feedback"></p>
+        <button id="next-stddev-button" onclick="startQuiz()">Próxima Etapa</button>
+    </div>
+
+    <div id="quiz">
+        <h2>Teste seus Conhecimentos: Variância e Desvio Padrão</h2>
+        <div class="question">
+            <p>1. O que é a variância populacional?</p>
+            <input type="radio" name="question1" value="A"> A soma dos dados<br>
+            <input type="radio" name="question1" value="B"> A média dos quadrados das diferenças em relação à média<br>
+            <input type="radio" name="question1" value="C"> O número de dados no conjunto<br>
+            <input type="radio" name="question1" value="D"> A diferença entre o valor máximo e o mínimo<br>
+        </div>
+        <div class="question">
+            <p>2. Como é calculada a variância amostral?</p>
+            <input type="radio" name="question2" value="A"> Usando N como denominador<br>
+            <input type="radio" name="question2" value="B"> Usando n-1 como denominador<br>
+            <input type="radio" name="question2" value="C"> Somando todos os valores e dividindo por n<br>
+            <input type="radio" name="question2" value="D"> Usando a média aritmética dos dados<br>
+        </div>
+        <div class="question">
+            <p>3. O que representa o desvio padrão?</p>
+            <input type="radio" name="question3" value="A"> A soma dos dados<br>
+            <input type="radio" name="question3" value="B"> A raiz quadrada da variância<br>
+            <input type="radio" name="question3" value="C"> O valor médio do conjunto<br>
+            <input type="radio" name="question3" value="D"> A soma das diferenças em relação à média<br>
+        </div>
+        <div class="question">
+            <p>4. A variância populacional é sempre maior que a variância amostral?</p>
+            <input type="radio" name="question4" value="A"> Sim<br>
+            <input type="radio" name="question4" value="B"> Não, depende dos dados<br>
+            <input type="radio" name="question4" value="C"> Não, a variância amostral pode ser maior<br>
+            <input type="radio" name="question4" value="D"> Nunca<br>
+        </div>
+        <div class="question">
+            <p>5. Qual a diferença entre variância populacional e amostral?</p>
+            <input type="radio" name="question5" value="A"> O cálculo da média<br>
+            <input type="radio" name="question5" value="B"> O número de elementos no denominador<br>
+            <input type="radio" name="question5" value="C"> O uso de quadrados em ambos os casos<br>
+            <input type="radio" name="question5" value="D"> Nenhuma diferença<br>
+        </div>
+        <button onclick="checkQuiz()">Responder Questões</button>
+        <p id="quizFeedback"></p>
+    </div>
+
+    <script>
+        const balls = Array.from({length: 15}, (_, i) => i + 1);
+        let drawnBalls = [];
+        let randomVariance;
+        
+        function startPopulationGame() {
+            document.getElementById("instruction-content").style.display = "none";
+            document.getElementById("game-content").style.display = "block";
+            displayBalls();
+            const mean = balls.reduce((a, b) => a + b) / balls.length;
+            document.getElementById("mean-display").textContent = "Média: " + mean.toFixed(2);
+        }
+
+        function displayBalls() {
+            const ballsContainer = document.getElementById("balls");
+            ballsContainer.innerHTML = '';
+            balls.forEach(num => {
+                const ball = document.createElement('div');
+                ball.className = 'ball';
+                ball.textContent = num;
+                ballsContainer.appendChild(ball);
+            });
+        }
+
+        function checkPopulationVariance() {
+            const mean = balls.reduce((a, b) => a + b) / balls.length;
+            const variance = balls.reduce((acc, x) => acc + Math.pow(x - mean, 2), 0) / balls.length;
+            const inputVariance = parseFloat(document.getElementById("variance-input").value);
+            
+            if (inputVariance.toFixed(2) === variance.toFixed(2)) {
+                document.getElementById("population-feedback").textContent = "Correto! Variância: " + variance.toFixed(2);
+                document.getElementById("next-button").style.display = "block"; // Mostrar botão se a resposta estiver correta
+            } else {
+                document.getElementById("population-feedback").textContent = "Incorreto! A variância correta é " + variance.toFixed(2);
+                document.getElementById("next-button").style.display = "none"; // Esconder botão se a resposta estiver incorreta
+            }
+        }
+
+        function startSampleDraw() {
+            document.getElementById("game-content").style.display = "none";
+            document.getElementById("sample-draw").style.display = "block";
+        }
+
+        function drawBall() {
+            if (drawnBalls.length < 4) {
+                const randomIndex = Math.floor(Math.random() * balls.length);
+                const drawnBall = balls[randomIndex];
+                drawnBalls.push(drawnBall);
+                document.getElementById("drawn-balls").innerHTML += `<div class="ball">${drawnBall}</div>`;
+                const sampleMean = drawnBalls.reduce((a, b) => a + b) / drawnBalls.length;
+                document.getElementById("mean-sample-display").textContent = "Média da Amostra: " + sampleMean.toFixed(2);
+            } else {
+                alert("Você já retirou 4 bolas!");
+            }
+        }
+
+        function checkSampleVariance() {
+            const mean = drawnBalls.reduce((a, b) => a + b) / drawnBalls.length;
+            const variance = drawnBalls.reduce((acc, x) => acc + Math.pow(x - mean, 2), 0) / (drawnBalls.length - 1);
+            const inputVariance = parseFloat(document.getElementById("sample-variance-input").value);
+            
+            if (inputVariance.toFixed(2) === variance.toFixed(2)) {
+                document.getElementById("sample-feedback").textContent = "Correto! Variância Amostral: " + variance.toFixed(2);
+                document.getElementById("next-sample-button").style.display = "block"; // Mostrar botão se a resposta estiver correta
+            } else {
+                document.getElementById("sample-feedback").textContent = "Incorreto! A variância amostral correta é " + variance.toFixed(2);
+                document.getElementById("next-sample-button").style.display = "none"; // Esconder botão se a resposta estiver incorreta
+            }
+        }
+
+        function startStdDevCalculation() {
+            document.getElementById("sample-draw").style.display = "none";
+            document.getElementById("variance-calculation").style.display = "block";
+            randomVariance = (Math.random() * 10 + 1).toFixed(2); // Variância aleatória entre 1 e 10
+            document.getElementById("random-variance-display").textContent = "A variância aleatória gerada é: " + randomVariance;
+        }
+
+        function checkStdDev() {
+            const inputStdDev = parseFloat(document.getElementById("stddev-input").value);
+            const calculatedStdDev = Math.sqrt(randomVariance);
+            
+            if (inputStdDev.toFixed(2) === calculatedStdDev.toFixed(2)) {
+                document.getElementById("stddev-feedback").textContent = "Correto! Desvio Padrão: " + calculatedStdDev.toFixed(2);
+                document.getElementById("next-stddev-button").style.display = "block"; // Mostrar botão se a resposta estiver correta
+            } else {
+                document.getElementById("stddev-feedback").textContent = "Incorreto! O desvio padrão correto é " + calculatedStdDev.toFixed(2);
+                document.getElementById("next-stddev-button").style.display = "none"; // Esconder botão se a resposta estiver incorreta
+            }
+        }
+
+        function startQuiz() {
+            document.getElementById("variance-calculation").style.display = "none";
+            document.getElementById("quiz").style.display = "block";
+        }
+
+        function checkQuiz() {
+            let score = 0;
+            const answers = {
+                question1: "B",
+                question2: "B",
+                question3: "B",
+                question4: "C",
+                question5: "B"
+            };
+
+            for (let q in answers) {
+                const selected = document.querySelector(`input[name="${q}"]:checked`);
+                if (selected && selected.value === answers[q]) {
+                    score++;
+                }
+            }
+
+            document.getElementById("quizFeedback").textContent = `Você acertou ${score} de ${Object.keys(answers).length} questões!`;
+        }
+    </script>
+</body>
+</html>

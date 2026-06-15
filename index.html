@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu de Navegação Responsivo</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+        }
+
+        /* Container principal que engloba o menu e o iframe */
+        .container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    height: 100vh;
+    padding-left: 20px;
+    padding-right: 20px;
+    box-sizing: border-box;
+}
+
+        .content-wrapper {
+            display: flex;
+            flex-direction: row;
+            width: 100%;
+            max-width: 800px; /* Mantém 800px no desktop */
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        /* Menu à esquerda */
+        nav {
+            width: 250px;
+            background-color: #007BFF;
+            padding: 10px;
+            box-sizing: border-box;
+            color: white;
+        }
+        nav a {
+            display: block;
+            padding: 12px;
+            margin-bottom: 12px;
+            background-color: #0056b3;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        nav a:hover {
+            background-color: #003d80;
+        }
+
+        /* Iframe onde o conteúdo das páginas será exibido */
+        iframe {
+            flex-grow: 1;
+            border: none;
+            height: 100vh;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Estilos para telas menores (smartphones) */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0;
+            }
+
+            .content-wrapper {
+                flex-direction: row; /* Mantém o layout lado a lado */
+                max-width: 100%;
+                border-radius: 0;
+            }
+
+            nav {
+                width: 150px; /* Aumenta a largura do menu para 150px no celular */
+                padding: 10px;
+                box-sizing: border-box;
+            }
+
+            nav a {
+                font-size: 14px; /* Ajusta o tamanho da fonte no celular */
+                padding: 8px;
+            }
+
+            iframe {
+                height: calc(100vh - 20px); /* Ajusta a altura para caber a página corretamente */
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav {
+                width: 130px; /* Menu um pouco maior em telas muito pequenas */
+            }
+
+            nav a {
+                font-size: 12px;
+                padding: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="content-wrapper">
+            <!-- Menu à esquerda -->
+            <nav>
+                <h5>Menu</h5>
+                <a href="b_Home.html" target="contentFrame">Início</a>
+                <a href="Nivel1a.html" target="contentFrame">Nível 1A</a>
+                <a href="Nivel1b.html" target="contentFrame">Nível 1B</a>
+                <a href="Nivel2a.html" target="contentFrame">Nível 2A</a>
+                <a href="Nivel2b.html" target="contentFrame">Nível 2B</a>
+                <a href="Nivel3a.html" target="contentFrame">Nível 3A</a>
+                <a href="Nivel3b.html" target="contentFrame">Nível 3B</a>
+                <a href="z_Sobre.html" target="contentFrame">Sobre</a>
+            </nav>
+
+            <!-- Iframe onde o conteúdo das páginas será exibido -->
+            <iframe name="contentFrame" src="b_Home.html"></iframe>
+        </div>
+    </div>
+
+</body>
+</html>

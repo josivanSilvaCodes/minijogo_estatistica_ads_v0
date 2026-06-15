@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo Educativo: Nível 2 - Média, Moda e Mediana</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        #memory-game, #sorting-game, #quiz { display: none; }
+        .card { display: inline-block; width: 50px; height: 50px; text-align: center; line-height: 50px; border: 1px solid black; margin: 5px; cursor: pointer; background-color: lightblue; }
+        .hidden { background-color: lightgray; }
+        .empty { width: 50px; height: 50px; border: 1px dashed black; margin: 5px; display: inline-block; text-align: center; line-height: 50px; }
+    </style>
+</head>
+<body>
+    <div id="definitions"> <!-- Adicione este ID -->
+        <h2>Média, Moda e Mediana (Leia as informações)</h2>
+        <p style="background-color: yellow;">Média:</p>
+        <p>é o resultado da soma de todos os elementos de um conjunto, dividido pelo número total de elementos.</p>
+
+        <p style="background-color: yellow;">Moda:</p>
+        <p>é o valor que aparece com mais frequência em um conjunto. Um conjunto pode ter uma única moda (unimodal), mais de uma moda (bimodal ou multimodal) ou nenhuma moda.</p>
+
+        <p style="background-color: yellow;">Mediana:</p>
+        <p>A mediana é o valor que separa um conjunto de dados em duas partes iguais. Para conjuntos ímpares, é o valor do meio; para pares, é a média dos dois centrais.</p>
+    </div>
+
+    <div id="content">
+        <button onclick="startMemoryGame()" 
+            style="background-color: green; color: white; font-size: 14px; padding: 5px 15px; height: 22px; line-height: 15px; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.3s, transform 0.3s;" 
+            onmouseover="this.style.backgroundColor='darkgreen'; this.style.transform='scale(1.05)';" 
+            onmouseout="this.style.backgroundColor='green'; this.style.transform='scale(1)';">
+            Jogar
+        </button>
+    </div>
+
+    <div id="memory-game">
+        <h2>Jogo da Memória: Encontre os Pares</h2>
+        <div id="memory-board"></div>
+        <button onclick="checkMemory()">Feito</button>
+        <div id="memory-feedback"></div>
+        <button id="next-button-memory" onclick="nextStepMemory()" style="display:none;">Próxima Etapa</button>
+    </div>
+
+    <div id="sorting-game">
+        <h2>Faça a ordenação dos números</h2>
+        <div id="sorting-container"></div>
+        <button onclick="checkMedian()">Feito</button>
+        <input type="number" id="median-input" placeholder="Digite a mediana">
+        <div id="sorting-feedback"></div>
+        <button id="next-button-sorting" onclick="nextStepSorting()" style="display:none;">Próxima Etapa</button>
+    </div>
+
+    <div id="quiz">
+        <h2>Teste seus Conhecimentos</h2>
+		<button onclick="checkQuiz()">Responder Questões</button>
+        <div id="quizFeedback"></div>
+        <div id="questions"></div>        
+        <br><br>
+    </div>
+
+    <script>
+    let numerosSorteados = [];
+
+    // Sorteando 4 números únicos entre 0 e 50
+    while (numerosSorteados.length < 4) {
+        let numero = Math.floor(Math.random() * 51);
+        if (!numerosSorteados.includes(numero)) {
+            numerosSorteados.push(numero);
+        }
+    }
+
+    // Criando array com 2 elementos de cada número sorteado
+    let arrayComPares = [];
+    numerosSorteados.forEach(numero => {
+        arrayComPares.push(numero, numero);
+    });
+
+    const numbers = arrayComPares; // Pares de números para o jogo da memória
+    let selectedPairs = [];
+    let memoryFoundPairs = 0;
+
+    function startMemoryGame() {
+        document.getElementById("definitions").style.display = "none"; // Oculta as definições
+        document.getElementById("content").style.display = "none";
+        document.getElementById("memory-game").style.display = "block";
+        generateMemoryGame();
+    }
+
+    function generateMemoryGame() {
+        const shuffledNumbers = numbers.sort(() => 0.5 - Math.random());
+        const memoryBoard = document.getElementById("memory-board");
+        memoryBoard.innerHTML = '';
+        shuffledNumbers.forEach(num => {
+            const card = document.createElement("div");
+            card.className = "card";
+            card.textContent = "?"; // Inicialmente, as cartas estão de costas
+            card.setAttribute("data-value", num);
+            card.onclick = () => revealCard(card);
+            memoryBoard.appendChild(card);
+        });
+    }
+
+    function revealCard(card) {
+        if (card.classList.contains("hidden") || selectedPairs.length === 2) return;
+        card.classList.add("hidden");
+        card.textContent = card.getAttribute("data-value"); // Revela o número
+        selectedPairs.push(card);
+
+        if (selectedPairs.length === 2) {
+            setTimeout(checkPairs, 1000);
+        }
+    }
+
+    function checkPairs() {
+        if (selectedPairs[0].getAttribute("data-value") === selectedPairs[1].getAttribute("data-value")) {
+            selectedPairs.forEach(card => {
+                card.classList.add("hidden");
+                card.onclick = null; // Desabilita o clique
+            });
+            memoryFoundPairs++;
+            if (memoryFoundPairs === numbers.length / 2) {
+                document.getElementById("memory-feedback").textContent = "Você encontrou todos os pares!";
+                document.getElementById("next-button-memory").style.display = "block";
+            }
+        } else {
+            selectedPairs.forEach(card => {
+                card.textContent = "?"; // Volta a ficar de costas
+                card.classList.remove("hidden");
+            });
+        }
+        selectedPairs = [];
+    }
+
+    function nextStepMemory() {
+        document.getElementById("next-button-memory").style.display = "none";
+        document.getElementById("memory-game").style.display = "none";
+        startSortingGame();
+    }
+
+    function startSortingGame() {
+        document.getElementById("sorting-game").style.display = "block";
+        generateSortingGame();
+    }
+
+    function generateSortingGame() {
+        const sortingContainer = document.getElementById("sorting-container");
+        sortingContainer.innerHTML = '';
+        const shuffledArray = [...numbers].sort(() => 0.5 - Math.random());
+        shuffledArray.forEach(num => {
+            const ball = document.createElement("div");
+            ball.className = "card";
+            ball.textContent = num;
+            ball.draggable = true;
+            ball.ondragstart = (e) => drag(e);
+            sortingContainer.appendChild(ball);
+        });
+        for (let i = 0; i < 8; i++) {
+            const emptySpace = document.createElement("div");
+            emptySpace.className = "empty";
+            emptySpace.textContent = (i + 1) + '°'; // Adiciona o número da posição
+            emptySpace.ondrop = (e) => drop(e);
+            emptySpace.ondragover = (e) => e.preventDefault();
+            sortingContainer.appendChild(emptySpace);
+        }
+    }
+
+    function drag(e) {
+        e.dataTransfer.setData("text/plain", e.target.textContent);
+        e.target.style.visibility = 'hidden'; // Oculta a carta de onde está
+    }
+
+    function drop(e) {
+        const data = e.dataTransfer.getData("text/plain");
+        if (e.target.classList.contains("empty")) {
+            e.target.textContent = data;
+            e.target.classList.remove("empty");
+
+            // Remove a carta original arrastada
+            const draggedCard = [...document.querySelectorAll('.card')].find(card => card.textContent === data && card.style.visibility === 'hidden');
+            if (draggedCard) draggedCard.remove(); // Remove o número arrastado da área original
+        }
+    }
+
+    function checkMedian() {
+        const userInputMedian = parseFloat(document.getElementById("median-input").value);
+        
+        // Ordenar os números sorteados para cálculo correto da mediana
+        const sortedNumbers = [...numbers].sort((a, b) => a - b);
+
+        // Cálculo da mediana para 8 números (pares de 4 números únicos)
+        let median;
+        if (sortedNumbers.length % 2 === 0) {
+            const mid1 = sortedNumbers[sortedNumbers.length / 2 - 1];
+            const mid2 = sortedNumbers[sortedNumbers.length / 2];
+            median = (mid1 + mid2) / 2;
+        } else {
+            median = sortedNumbers[Math.floor(sortedNumbers.length / 2)];
+        }
+
+        const feedback = document.getElementById("sorting-feedback");
+        if (userInputMedian === median) {
+            feedback.textContent = "Você acertou! A mediana é " + median + ".";
+            document.getElementById("next-button-sorting").style.display = "block";
+        } else {
+            feedback.textContent = "Você errou. A mediana correta é " + median + ".";
+        }
+    }
+
+    function nextStepSorting() {
+        document.getElementById("sorting-game").style.display = "none";
+        document.getElementById("quiz").style.display = "block"; // Exibe o quiz
+        loadQuiz();
+    }
+
+    function loadQuiz() {
+        const questionsContainer = document.getElementById("questions");
+        questionsContainer.innerHTML = ''; // Limpa as questões anteriores
+
+        const questions = [
+            {
+                question: "Qual é a definição de média?",
+                options: [
+                    "É o número que aparece com mais frequência.",
+                    "É o número do meio de um conjunto ordenado.",
+                    "É a soma dos valores dividida pela quantidade de valores.",
+                    "É a diferença entre o maior e o menor valor."
+                ],
+                answer: 2
+            },
+            {
+                question: "O que é moda?",
+                options: [
+                    "É a média dos números.",
+                    "É o número do meio em um conjunto.",
+                    "É o valor que aparece com mais frequência.",
+                    "É a soma dos números."
+                ],
+                answer: 2
+            },
+            {
+                question: "Como se calcula a mediana?",
+                options: [
+                    "Soma todos os números e divide por quantos são.",
+                    "É o valor que divide um conjunto em duas partes iguais.",
+                    "É o número que aparece mais vezes.",
+                    "É o maior número menos o menor."
+                ],
+                answer: 1
+            },
+            {
+                question: "Um conjunto de dados pode ter quantas modas?",
+                options: [
+                    "Somente uma.",
+                    "Nenhuma.",
+                    "Uma ou mais.",
+                    "Duas no máximo."
+                ],
+                answer: 2
+            },
+            {
+                question: "Qual é a fórmula para calcular a média?",
+                options: [
+                    "Valor máximo - valor mínimo",
+                    "Soma dos valores / número de valores",
+                    "Soma dos valores",
+                    "Valor do meio"
+                ],
+                answer: 1
+            }
+        ];
+
+        questions.forEach((q, index) => {
+            const questionElement = document.createElement("div");
+            questionElement.innerHTML = `<p>${index + 1}. ${q.question}</p>`;
+            q.options.forEach((option, i) => {
+                questionElement.innerHTML += `
+                    <input type="radio" name="question${index}" value="${i}"> ${option}<br>
+                `;
+            });
+            questionsContainer.appendChild(questionElement);
+        });
+    }
+
+    function checkQuiz() {
+        const questions = [
+            {
+                answer: 2
+            },
+            {
+                answer: 2
+            },
+            {
+                answer: 1
+            },
+            {
+                answer: 2
+            },
+            {
+                answer: 1
+            }
+        ];
+
+        let correctAnswers = 0;
+
+        questions.forEach((q, index) => {
+            const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+            if (selectedOption && parseInt(selectedOption.value) === q.answer) {
+                correctAnswers++;
+            }
+        });
+
+        document.getElementById("quizFeedback").textContent = `Você acertou ${correctAnswers} de ${questions.length} questões.`;
+    }
+    </script>
+</body>
+</html>

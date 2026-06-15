@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo Educativo: População e Amostra</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        #game, #quiz { display: none; }
+        .piece { 
+            display: inline-block; 
+            width: 30px; 
+            height: 60px; 
+            text-align: center; 
+            line-height: 60px; 
+            border: 1px solid black; 
+            margin: 5px; 
+            cursor: pointer; 
+            font-size: 14px; 
+            background-color: white;
+            transition: background-color 0.3s;
+        }
+        .selected { background-color: lightblue; }
+        .question { margin-top: 20px; } /* Espaçamento entre as questões */
+        label { display: block; margin: 5px 0; } /* Alternativas em bloco */
+    </style>
+</head>
+<body>
+    <h1>População e Amostra (Leia as informações)</h1>
+    <div id="content">
+        <p>Conceitos de Amostragem em Pesquisa Estatística</p>
+		
+		<p style="background-color: yellow;">Amostra Aleatória:</p>
+		<p>Uma amostra é aleatória quando cada membro da população tem a mesma chance
+		de ser selecionado, essencial para representar a diversidade e evitar 
+		preconceitos na seleção.</p>
+
+		<p style="background-color: yellow;">Métodos de Representatividade:</p>
+		<p>Para garantir a representatividade, utilizam-se métodos como a amostragem 
+		aleatória simples, onde todos têm igual chance de escolha; a amostragem 
+		estratificada, que divide a população em subgrupos e seleciona de cada um;
+		e a amostragem por conglomerados, que escolhe grupos inteiros.</p>
+
+		<p style="background-color: yellow;">Viés de Seleção:</p>
+		<p>O viés de seleção ocorre quando a amostra não representa adequadamente a 
+		população, resultando em conclusões distorcidas, podendo surgir da seleção
+		por conveniência ou amostras voluntárias, onde indivíduos se oferecem para 
+		participar, levando à falta de diversidade.</p>
+
+
+    
+                <button onclick="startGame()" 
+    style="
+        background-color: green; 
+        color: white; 
+        font-size: 14px; 
+        padding: 5px 15px;  
+        height: 22px;  
+        line-height: 15px;  /* Para centralizar o texto verticalmente */
+        border: none; 
+        border-radius: 5px; 
+        cursor: pointer; 
+        transition: background-color 0.3s, transform 0.3s;" 
+    onmouseover="this.style.backgroundColor='darkgreen'; this.style.transform='scale(1.05)';" 
+    onmouseout="this.style.backgroundColor='green'; this.style.transform='scale(1)';">
+    Jogar
+</button>
+    </div>
+
+    <div id="game">
+        <h4>Selecione as peças de dominó que contêm o número 5, depois em Feito
+		e em Próxima Etapa;</h4>
+        <h4>depois apenas as que contêm o número 2,</h4>
+        <h4>e por último, todas as peças!</h4>
+        <h2 id="game-title">Jogo: Selecionando Peças de Dominó</h2>
+        <div id="pieces"></div>
+        <button onclick="checkSelection()">Feito</button>
+        <div id="feedback"></div>
+        <button id="next-button" onclick="nextStep()" style="display:none;">Próxima Etapa</button>
+    </div>
+
+    <div id="quiz">
+        <h2>Teste seus Conhecimentos</h2>
+        <button onclick="checkQuiz()">Responder Questões</button>
+        <div id="quizFeedback"></div>
+        <div id="questions"></div>
+    </div>
+
+    <script>
+        let step = 0;
+        const pieces = [];
+        let selectedPieces = [];
+        let correctAnswers = 0;
+
+        // Gerar todas as peças de dominó
+        for (let i = 0; i <= 6; i++) {
+            for (let j = i; j <= 6; j++) {
+                pieces.push(`${i}/${j}`);
+            }
+        }
+
+        function startGame() {
+            document.getElementById("content").style.display = "none";
+            document.getElementById("game").style.display = "block";
+            shufflePieces();
+            generatePieces();
+            nextStep();
+        }
+
+        function shufflePieces() {
+            for (let i = pieces.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
+            }
+        }
+
+        function generatePieces() {
+            const pieceContainer = document.getElementById("pieces");
+            pieceContainer.innerHTML = '';
+            pieces.forEach(piece => {
+                const pieceDiv = document.createElement("div");
+                pieceDiv.className = "piece";
+                pieceDiv.textContent = piece;
+                pieceDiv.onclick = () => togglePiece(piece, pieceDiv);
+                pieceContainer.appendChild(pieceDiv);
+            });
+        }
+
+        function togglePiece(piece, pieceDiv) {
+            pieceDiv.classList.toggle("selected");
+            if (selectedPieces.includes(piece)) {
+                selectedPieces = selectedPieces.filter(p => p !== piece);
+            } else {
+                selectedPieces.push(piece);
+            }
+        }
+
+        function checkSelection() {
+            let correct = false;
+            if (step === 0) {
+                correct = selectedPieces.every(piece => piece.includes('5')) && 
+                          selectedPieces.length === pieces.filter(piece => piece.includes('5')).length;
+                document.getElementById("feedback").textContent = correct ? "Correto!" : "Errado!";
+            } else if (step === 1) {
+                correct = selectedPieces.every(piece => piece.includes('2')) && 
+                          selectedPieces.length === pieces.filter(piece => piece.includes('2')).length;
+                document.getElementById("feedback").textContent = correct ? "Correto!" : "Errado!";
+            } else if (step === 2) {
+                correct = selectedPieces.length === pieces.length;
+                document.getElementById("feedback").textContent = correct ? "Correto!" : "Errado!";
+            }
+
+            if (correct) {
+                document.getElementById("next-button").style.display = "block";
+            } else {
+                document.getElementById("next-button").style.display = "none";
+            }
+        }
+
+        function nextStep() {
+            if (document.getElementById("next-button").style.display === "block") {
+                document.getElementById("next-button").style.display = "none";
+                selectedPieces = [];
+                document.getElementById("feedback").textContent = '';
+                generatePieces();
+                step++;
+                if (step === 1) {
+                    document.getElementById("game-title").textContent = 'Jogo: Selecionando Peças com o Número 2';
+                    document.getElementById("feedback").textContent = 'Agora selecione as peças que contêm o número 2!';
+                } else if (step === 2) {
+                    document.getElementById("game-title").textContent = 'Jogo: Selecionando Todas as Peças';
+                    document.getElementById("feedback").textContent = 'Agora selecione todas as peças!';
+                } else {
+                    endGame();
+                }
+            }
+        }
+
+        function endGame() {
+            document.getElementById("game").style.display = "none";
+            document.getElementById("quiz").style.display = "block";
+            loadQuiz();
+        }
+
+        function loadQuiz() {
+            const questions = [
+                "1. Qual é a principal vantagem de usar amostras em pesquisas?",
+                "2. Quando uma amostra é considerada aleatória?",
+                "3. Qual dos seguintes métodos é utilizado para garantir que a amostra represente a população?",
+                "4. O que é viés de seleção em amostras?",
+                "5. Por que é importante definir claramente a população antes de coletar uma amostra?"
+            ];
+            const answers = [
+                ["Reduzir custos e tempo", "Aumentar a complexidade da análise", "Garantir 100% de precisão", "Ignorar a variabilidade dos dados"],
+                ["Quando é escolhida a dedo por um pesquisador", "Quando cada elemento da população tem uma chance igual de ser selecionado", "Quando a amostra é a primeira metade da população", "Quando os elementos são escolhidos com base em suas características"],
+                ["Seleção por conveniência", "Amostragem estratificada", "Amostragem de bola de neve", "Amostragem não probabilística"],
+                ["Quando a amostra reflete fielmente a população", "Quando certas partes da população têm mais chance de serem incluídas", "Quando a amostra é escolhida aleatoriamente", "Quando a amostra tem um tamanho muito grande"],
+                ["Para garantir que todos os dados sejam coletados", "Para saber quais perguntas fazer", "Para evitar amostras inadequadas e garantir relevância", "Para aumentar o número de participantes"]
+            ];
+
+            const quizContainer = document.getElementById("questions");
+            quizContainer.innerHTML = '';
+            questions.forEach((question, index) => {
+                const questionDiv = document.createElement("div");
+                questionDiv.className = "question";
+                questionDiv.textContent = question;
+
+                answers[index].forEach(answer => {
+                    const label = document.createElement("label");
+                    label.innerHTML = `<input type="radio" name="question${index}" value="${answer}">${answer}`;
+                    questionDiv.appendChild(label);
+                });
+
+                quizContainer.appendChild(questionDiv);
+            });
+        }
+
+        function checkQuiz() {
+            const answersKey = [
+                "Reduzir custos e tempo",
+                "Quando cada elemento da população tem uma chance igual de ser selecionado",
+                "Amostragem estratificada",
+                "Quando certas partes da população têm mais chance de serem incluídas",
+                "Para evitar amostras inadequadas e garantir relevância"
+            ];
+
+            const userAnswers = [];
+            const questions = document.querySelectorAll(".question");
+            questions.forEach((question, index) => {
+                const selected = question.querySelector(`input[name="question${index}"]:checked`);
+                userAnswers.push(selected ? selected.value : "");
+            });
+
+            userAnswers.forEach((answer, index) => {
+                if (answer === answersKey[index]) {
+                    correctAnswers++;
+                }
+            });
+
+            document.getElementById("quizFeedback").textContent = `Você acertou ${correctAnswers} de ${questions.length} perguntas.`;
+        }
+    </script>
+</body>
+</html>
